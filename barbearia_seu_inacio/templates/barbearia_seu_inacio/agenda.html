@@ -1,4 +1,77 @@
 {% extends "base.html" %}
-{% block title %}{{ block.super }} - Agenda{% endblock %}
+{% block title %}Agenda - {{ block.super }}{% endblock %}
+
 {% block content %}
+{% include "nav.html" %}
+
+<section class="py-5 container">
+  {% if messages %}
+    {% for message in messages %}
+      <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+        {{ message }}
+        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endif %}
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Agendamentos</h2>
+    <a href="{% url 'novo_agendamento' %}" class="btn btn-success">+ Novo Agendamento</a>
+  </div>
+
+  {% if agendamentos %}
+    <div class="table-responsive shadow-sm rounded">
+      <table class="table table-hover align-middle mb-0 bg-white">
+        <thead class="table-dark">
+          <tr>
+            <th>Data</th>
+            <th>Horário</th>
+            <th>Cliente</th>
+            <th>Serviço</th>
+            <th>Barbeiro</th>
+            <th>Status</th>
+            <th class="text-end">Ações</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for item in agendamentos %}
+            <tr>
+              <td>{{ item.data|date:"d/m/Y" }}</td>
+              <td><strong>{{ item.horario|time:"H:i" }}</strong></td>
+              <td>{{ item.cliente.username }}</td>
+              <td>{{ item.servico }}</td>
+              <td>{{ item.barbeiro|default:"Qualquer disponível" }}</td>
+              <td>
+                {% if item.status == "Confirmado" %}
+                  <span class="badge bg-success">Confirmado</span>
+                {% elif item.status == "Concluído" %}
+                  <span class="badge bg-primary">Concluído</span>
+                {% elif item.status == "Cancelado" %}
+                  <span class="badge bg-danger">Cancelado</span>
+                {% else %}
+                  <span class="badge bg-warning text-dark">Pendente</span>
+                {% endif %}
+              </td>
+              <td class="text-end">
+                {% if item.cliente == user or perms.barbearia_seu_inacio.change_agendamento %}
+                  <a href="{% url 'editar_agendamento' item.id %}" class="btn btn-sm btn-warning">Editar</a>
+                {% endif %}
+
+                {% if item.cliente == user or perms.barbearia_seu_inacio.delete_agendamento %}
+                  <a href="{% url 'remover_agendamento' item.id %}" class="btn btn-sm btn-danger">Cancelar</a>
+                {% endif %}
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-center py-5">
+      <p class="text-muted fs-5">Nenhum horário agendado no momento.</p>
+    </div>
+  {% endif %}
+</section>
+
+{% include "footer.html" %}
 {% endblock %}

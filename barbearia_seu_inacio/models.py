@@ -2,6 +2,7 @@ from django.db import models
 from tinymce.models import HTMLField
 from django.db import models
 from django.conf import settings
+from django.contrib.auth.models import User 
 
 class Postagem(models.Model):
     imagem = models.ImageField(upload_to="galeria/")
@@ -52,3 +53,26 @@ class Mensagem(models.Model):
 
     def __str__(self):
         return self.titulo
+
+
+class Agendamento(models.Model):
+    STATUS_CHOICES = [
+        ("Pendente", "Pendente"),
+        ("Confirmado", "Confirmado"),
+        ("Concluído", "Concluído"),
+        ("Cancelado", "Cancelado"),
+    ]
+
+    cliente = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="agendamentos", verbose_name="Cliente")
+    servico = models.CharField(max_length=100, verbose_name="Serviço")
+    barbeiro = models.CharField(max_length=100, blank=True, null=True, verbose_name="Barbeiro")
+    data = models.DateField(verbose_name="Data")
+    horario = models.TimeField(verbose_name="Horário")
+    observacoes = models.TextField(blank=True, null=True, verbose_name="Observações")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default="Pendente", verbose_name="Status")
+
+    class Meta:
+        ordering = ["data", "horario"]
+
+    def __str__(self):
+        return f"{self.servico} - {self.cliente.username} ({self.data} às {self.horario})"

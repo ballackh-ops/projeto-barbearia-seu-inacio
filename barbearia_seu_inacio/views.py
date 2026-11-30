@@ -3,8 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.utils import timezone
-from .models import Postagem, Servico, Produto, Aviso, Mensagem
-from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm, MensagemForm
+from .models import Postagem, Servico, Produto, Aviso, Mensagem, Agendamento
+from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm, MensagemForm, AgendamentoForm
 
 
 
@@ -364,4 +364,87 @@ def remover_aviso(request, id_aviso):
 
     return render(request, "barbearia_seu_inacio/confirmar_remocao_aviso.html", context={
         "aviso": aviso,
+    })
+
+@login_required
+def agenda(request):
+    # Quem tem permissão de gerenciar vê toda a agenda; clientes veem apenas os próprios horários
+    if request.user.has_perm("barbearia_seu_inacio.change_agendamento") or request.user.is_staff:
+        agendamentos = Agendamento.objects.all()
+    else:
+        agendamentos = Agendamento.objects.filter(cliente=request.user)
+
+    return render(request, "barbearia_seu_inacio/agenda.html", context={
+        "agendamentos": agendamentos,
+    })
+
+
+@login_required
+def novo_agendamento(request):
+    if request.method == "POST":
+        form = AgendamentoForm(request.POST)
+        if form.is_valid():
+            agendamento = form.save(commit=False)
+            agendamento.cliente = request.user
+            # Clientes comuns iniciam sempre como Pendente
+            if not request.user.has_perm("barbearia_seu_inacio.change_agendamento"):
+                agendamento.status = "Pendente"
+            agendamento.save()
+            messages.success(request, "Horário agendado com sucesso!")
+            return redirect("agenda")
+    else:
+        form = AgendamentoForm()
+        # Oculta o campo 'status' se não for administrador/barbeiro
+        if not request.user.has_perm("barbearia_seu_inacio.change_agendamento"):
+            form.fields.pop("status", None)
+
+    return render(request, "barbearia_seu_inacio/form_agendamento.html", context={
+        "form": form,
+    })
+
+
+@login_required
+def editar_agendamento(request, id_agendamento):
+    agendamento = get_object_or_404(Agendamento, id=id_agendamento)
+
+    # Permite editar apenas se for o dono do agendamento OU tiver permissão administrativa
+    if agendamento.cliente != request.user and not request.user.has_perm("barbearia_seu_inacio.change_agendamento"):
+        messages.error(request, "Acesso negado: Você não tem permissão para editar este agendamento.")
+        return redirect("agenda")
+
+    if request.method == "POST":
+        form = AgendamentoForm(request.POST, instance=agendamento)
+        if not request.user.has_perm("barbearia_seu_inacio.change_agendamento"):
+            form.fields.pop("status", None)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Agendamento atualizado com sucesso!")
+            return redirect("agenda")
+    else:
+        form = AgendamentoForm(instance=agendamento)
+        if not request.user.has_perm("barbearia_seu_inacio.change_agendamento"):
+            form.fields.pop("status", None)
+
+    return render(request, "barbearia_seu_inacio/form_agendamento.html", context={
+        "form": form,
+        "is_editar": True,
+    })
+
+
+@login_required
+def remover_agendamento(request, id_agendamento):
+    agendamento = get_object_or_404(Agendamento, id=id_agendamento)
+
+    if agendamento.cliente != request.user and not request.user.has_perm("barbearia_seu_inacio.delete_agendamento"):
+        messages.error(request, "Acesso negado: Você não tem permissão para cancelar este agendamento.")
+        return redirect("agenda")
+
+    if request.method == "POST":
+        agendamento.delete()
+        messages.success(request, "Agendamento cancelado/removido com sucesso!")
+        return redirect("agenda")
+
+    return render(request, "barbearia_seu_inacio/confirmar_remocao_agendamento.html", context={
+        "agendamento": agendamento,
     })

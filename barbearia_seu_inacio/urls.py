@@ -27,4 +27,8 @@ urlpatterns = [
     path("mural/<int:id_aviso>/remover/", views.remover_aviso, name="remover_aviso"),
     path("mensagens/", views.mural_mensagens, name="mural_mensagens"),
     path("mensagens/<int:id_mensagem>/remover/", views.remover_mensagem, name="remover_mensagem"),
+    path("agenda/", views.agenda, name="agenda"),
+    path("agenda/novo/", views.novo_agendamento, name="novo_agendamento"),
+    path("agenda/<int:id_agendamento>/editar/", views.editar_agendamento, name="editar_agendamento"),
+    path("agenda/<int:id_agendamento>/remover/", views.remover_agendamento, name="remover_agendamento"),
 ]

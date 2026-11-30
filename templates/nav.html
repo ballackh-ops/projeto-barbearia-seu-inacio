@@ -54,15 +54,16 @@
                        class="nav-link col {% if current == 'sobre' %}text-warning{% else %}text-white{% endif %}"
                        {% if current == 'sobre' %}aria-current="page"{% endif %}>Sobre</a>
                 </li>
-                <ul class="navbar-nav ms-lg-auto text-center">
                 <li class="nav-item">
                     <a href="{% url 'mural' %}"
-                       class="nav-link col {% if current == 'mural' %}text-warning{% else %}text-white{% endif %}"
-                       {% if current == 'mural' %}aria-current="page"{% endif %}>Avisos</a>
+                       class="nav-link col {% if current == 'mural' or current == 'novo_aviso' or current == 'editar_aviso' or current == 'remover_aviso' %}text-warning{% else %}text-white{% endif %}"
+                       {% if current == 'mural' or current == 'novo_aviso' or current == 'editar_aviso' or current == 'remover_aviso' %}aria-current="page"{% endif %}>Avisos</a>
                 </li>
                 {% if perms.barbearia_seu_inacio.view_mensagem %}
                 <li class="nav-item">
-                    <a class="nav-link" href="{% url 'mural_mensagens' %}">Mensagens</a>
+                    <a href="{% url 'mural_mensagens' %}"
+                       class="nav-link col {% if current == 'mural_mensagens' or current == 'remover_mensagem' %}text-warning{% else %}text-white{% endif %}"
+                       {% if current == 'mural_mensagens' or current == 'remover_mensagem' %}aria-current="page"{% endif %}>Mensagens</a>
                 </li>
                 {% endif %}
                 <li class="nav-item d-flex gap-2 justify-content-center align-items-center">

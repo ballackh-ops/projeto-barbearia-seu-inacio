@@ -16,6 +16,14 @@ NOME_BARBEIRO = os.environ.get("BARBEIRO_NOME", "barbeiro")
 EMAIL_BARBEIRO = os.environ.get("BARBEIRO_EMAIL", "barbeiro@seuinacio.com")
 SENHA_BARBEIRO = os.environ.get("BARBEIRO_SENHA", "barbeiro123")
 
+# Models do app barbearia_seu_inacio que o barbeiro gerencia.
+# TODO model novo precisa ser incluído aqui, senão ninguém tem permissão sobre ele.
+MODELOS = ("postagem", "servico", "produto", "aviso", "mensagem")
+ACOES = ("view", "add", "change", "delete")
+
+# Models que o cliente pode apenas visualizar
+MODELOS_VISIVEIS_AO_CLIENTE = ("postagem", "servico", "produto", "aviso")
+
 
 @receiver(post_save, sender=User)
 def adicionar_novo_usuario_ao_grupo_cliente(sender, instance, created, **kwargs):
@@ -29,20 +37,19 @@ def criar_grupos_e_barbeiro(sender, **kwargs):
     if sender.name != "users":
         return
 
-    # garante que as permissões do model Postagem já existem
+    # garante que as permissões dos models do app já existem
     create_permissions(django_apps.get_app_config("barbearia_seu_inacio"), verbosity=0)
 
+    codenames = [f"{acao}_{modelo}" for modelo in MODELOS for acao in ACOES]
     permissoes = Permission.objects.filter(
         content_type__app_label="barbearia_seu_inacio",
-        codename__in=["view_postagem", "add_postagem", "change_postagem", "delete_postagem",
-                    "view_produto", "add_produto", "change_produto", "delete_produto",
-                    "view_servico", "add_servico", "change_servico", "delete_servico",
-                    "view_aviso", "add_aviso", "change_aviso", "delete_aviso",
-                      ],
+        codename__in=codenames,
     )
 
     cliente, _ = Group.objects.get_or_create(name=NOME_GRUPO_CLIENTE)
-    cliente.permissions.add(*permissoes.filter(codename=["view_postagem", "view_produto","view_servico", "view_aviso"]))
+    codenames_cliente = [f"view_{modelo}" for modelo in MODELOS_VISIVEIS_AO_CLIENTE]
+    # CORREÇÃO: codename__in (e não codename=) para filtrar por uma lista
+    cliente.permissions.add(*permissoes.filter(codename__in=codenames_cliente))
 
     administradores, _ = Group.objects.get_or_create(name=NOME_GRUPO_ADMIN)
     administradores.permissions.add(*permissoes)

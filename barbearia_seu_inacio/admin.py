@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Postagem, Servico, Produto, Aviso
+from .models import Postagem, Servico, Produto, Aviso, Mensagem
 
 @admin.register(Postagem)
 class PostagemAdmin(admin.ModelAdmin):
@@ -20,3 +20,9 @@ class AvisoAdmin(admin.ModelAdmin):
     list_display = ("id", "nome", "data")
     search_fields = ("nome", "descricao")
     list_filter = ("data",)
+
+@admin.register(Mensagem)
+class MensagemAdmin(admin.ModelAdmin):
+    list_display = ("id", "titulo", "autor", "data_envio")
+    search_fields = ("titulo", "texto")
+    list_filter = ("data_envio",)

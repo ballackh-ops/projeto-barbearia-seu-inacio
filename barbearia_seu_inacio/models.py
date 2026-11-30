@@ -1,6 +1,7 @@
 from django.db import models
 from tinymce.models import HTMLField
 from django.db import models
+from django.conf import settings
 
 class Postagem(models.Model):
     imagem = models.ImageField(upload_to="galeria/")
@@ -32,3 +33,22 @@ class Aviso(models.Model):
 
     def __str__(self):
         return self.nome
+    
+class Mensagem(models.Model):
+    titulo = models.CharField(max_length=100, verbose_name="Título")
+    texto = models.TextField(verbose_name="Mensagem")
+    autor = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        null=True,
+        blank=True,
+        related_name="mensagens_enviadas",
+    )
+    data_envio = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-data_envio"]
+        verbose_name_plural = "Mensagens"
+
+    def __str__(self):
+        return self.titulo

@@ -3,8 +3,8 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.utils import timezone
-from .models import Postagem, Servico, Produto, Aviso
-from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm
+from .models import Postagem, Servico, Produto, Aviso, Mensagem
+from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm, MensagemForm
 
 
 
@@ -89,7 +89,50 @@ def remover_servico(request, id_servico):
     })
 
 def contato(request):
-    return render(request, "barbearia_seu_inacio/contato.html")
+    if request.method == "POST":
+        if not request.user.is_authenticated:
+            return redirect_to_login(request.path)
+
+        form = MensagemForm(request.POST)
+        if form.is_valid():
+            mensagem = form.save(commit=False)
+            mensagem.autor = request.user
+            mensagem.save()
+            messages.success(request, "Mensagem enviada com sucesso!")
+            return redirect("contato")
+    else:
+        form = MensagemForm()
+
+    return render(request, "barbearia_seu_inacio/contato.html", context={
+        "form": form,
+    })
+
+@login_required
+def mural_mensagens(request):
+    if not request.user.has_perm("barbearia_seu_inacio.view_mensagem"):
+        messages.error(request, "Acesso negado: você não tem permissão para ver as mensagens.")
+        return redirect("index")
+
+    mensagens = Mensagem.objects.select_related("autor").order_by("-data_envio")
+    return render(request, "barbearia_seu_inacio/mural_mensagens.html", context={
+        "mensagens": mensagens,
+    })
+
+@login_required
+def remover_mensagem(request, id_mensagem):
+    if not request.user.has_perm("barbearia_seu_inacio.delete_mensagem"):
+        messages.error(request, "Acesso negado: você não tem permissão para excluir mensagens.")
+        return redirect("index")
+
+    mensagem = get_object_or_404(Mensagem, id=id_mensagem)
+    if request.method == "POST":
+        mensagem.delete()
+        messages.success(request, "Mensagem removida com sucesso!")
+        return redirect("mural_mensagens")
+
+    return render(request, "barbearia_seu_inacio/confirmar_remocao_mensagem.html", context={
+        "mensagem": mensagem,
+    })
 
 
 def galeria(request):

@@ -1,4 +1,49 @@
 {% extends "base.html" %}
 {% block title %}{{ block.super }} - Sobre{% endblock %}
+
 {% block content %}
+
+<section id="sobre" class="py-5">
+  <div class="container">
+    <h2 class="text-center mb-5">Sobre nós</h2>
+
+    <div class="row g-5 align-items-start">
+
+      <!-- Imagem + legenda -->
+      <div class="col-12 col-md-5 col-lg-4 text-center">
+        <div class="sobre-img rounded d-flex align-items-center justify-content-center mb-3">
+          {# Para usar uma foto: coloque o arquivo em static/, adicione {% load static %} #}
+          {# logo após o extends e troque o <span> por: #}
+          {# <img src="{% static 'img/sobre.jpg' %}" alt="Foto da barbearia"> #}
+          <span>img</span>
+        </div>
+        <p class="fs-4 mb-0">Legenda da imagem</p>
+      </div>
+
+      <!-- Missão, visão e valores -->
+      <div class="col-12 col-md-7 col-lg-8">
+        <h3 class="h5 text-center mb-4">Missão, visão e valores</h3>
+
+        <div class="d-flex flex-column gap-3">
+          <div class="sobre-card">
+            <h4 class="h5 mb-2">Missão</h4>
+            <p class="fs-5 mb-0">Texto da missão da barbearia.</p>
+          </div>
+
+          <div class="sobre-card">
+            <h4 class="h5 mb-2">Visão</h4>
+            <p class="fs-5 mb-0">Texto da visão da barbearia.</p>
+          </div>
+
+          <div class="sobre-card">
+            <h4 class="h5 mb-2">Valores</h4>
+            <p class="fs-5 mb-0">Texto dos valores da barbearia.</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
 {% endblock %}

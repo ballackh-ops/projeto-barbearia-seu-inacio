@@ -38,12 +38,8 @@
     transform: translateY(-10px);
 }
 
-#contato{
-    height: 80.5vh;
-}
-
 #sobre{
-    height: 95vh;
+    min-height: 95vh;
     background-color: rgb(240, 226, 209);
 }
 
@@ -63,8 +59,9 @@ p{
     background-color: rgb(82, 38, 8);
     margin-top: auto;
 }
+
 #contato{
-    height: 81.5vh;
+    min-height: 81.5vh;
     background-color: rgb(240, 226, 209);
 }
 #formulariobarbearia{
@@ -91,3 +88,54 @@ body{
 
 .pagination .page-link{ color: rgb(82, 38, 8); }
 .pagination .page-item.active .page-link{ background-color: #ffc107; border-color: #ffc107; color: #000; }
+
+:root{
+    --cor-card: rgb(224, 198, 168);
+    --cor-card-hover: rgb(212, 184, 150);
+    --cor-painel: rgb(125, 85, 62);
+}
+
+/* Sobre */
+.sobre-img{
+    aspect-ratio: 3 / 4;
+    background-color: var(--cor-card);
+    color: rgba(82, 38, 8, 0.45);
+    overflow: hidden;
+}
+.sobre-img img{
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+.sobre-card{
+    background-color: var(--cor-card);
+    border-radius: .375rem;
+    padding: 1.5rem 1rem;
+    text-align: center;
+}
+
+/* Contato */
+.contato-card{
+    display: block;
+    background-color: var(--cor-card);
+    border-radius: .375rem;
+    padding: 1.75rem 1rem;
+    text-align: center;
+    color: inherit;
+    text-decoration: none;
+}
+a.contato-card:hover{
+    background-color: var(--cor-card-hover);
+    color: inherit;
+}
+.contato-painel{
+    background-color: var(--cor-painel);
+    border-radius: .375rem;
+    padding: 1.5rem;
+}
+.contato-painel label{
+    color: #fff;
+}
+.contato-painel .invalid-feedback{
+    color: #ffdede;
+}

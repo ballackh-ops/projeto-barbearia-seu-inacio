@@ -31,4 +31,12 @@ urlpatterns = [
     path("agenda/novo/", views.novo_agendamento, name="novo_agendamento"),
     path("agenda/<int:id_agendamento>/editar/", views.editar_agendamento, name="editar_agendamento"),
     path("agenda/<int:id_agendamento>/remover/", views.remover_agendamento, name="remover_agendamento"),
+    path("agenda/servicos/", views.selecionar_servicos, name="selecionar_servicos"),
+    path("agenda/horarios/", views.selecionar_horario, name="selecionar_horario"),
+    path("agenda/confirmar/", views.confirmar_agendamento, name="confirmar_agendamento"),
+    path("agenda/meus-agendamentos/", views.meus_agendamentos, name="meus_agendamentos"),
+    path("agenda/gerenciar/", views.gerenciar_horarios, name="gerenciar_horarios"),
+    path("agenda/horarios/novo/", views.novo_horario, name="novo_horario"),
+    path("agenda/horarios/<int:id_horario>/editar/", views.editar_horario, name="editar_horario"),
+    path("agenda/horarios/<int:id_horario>/remover/", views.remover_horario, name="remover_horario"),
 ]

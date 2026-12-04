@@ -1,4 +1,13 @@
-from .models import Postagem, Servico, Produto, Aviso, Mensagem, Agendamento 
+from django.contrib import admin
+from .models import (
+    Postagem,
+    Servico,
+    Produto,
+    Aviso,
+    Mensagem,
+    Agendamento,
+    HorarioDisponivel,
+)
 from django import forms
 
 class PostagemForm(forms.ModelForm):
@@ -41,4 +50,48 @@ class AgendamentoForm(forms.ModelForm):
         widgets = {
             "data": forms.DateInput(attrs={"type": "date"}, format="%Y-%m-%d"),
             "horario": forms.TimeInput(attrs={"type": "time"}, format="%H:%M"),
+        }
+
+class SelecionarServicosForm(forms.Form):
+
+    servicos = forms.ModelMultipleChoiceField(
+        queryset=Servico.objects.all(),
+        widget=forms.CheckboxSelectMultiple,
+        label="Selecione os serviços"
+    )
+
+    quantidade_clientes = forms.IntegerField(
+        min_value=1,
+        max_value=3,
+        initial=1,
+        label="Quantidade de clientes"
+    )
+
+class HorarioDisponivelForm(forms.ModelForm):
+
+    class Meta:
+        model = HorarioDisponivel
+
+        fields = [
+            "data",
+            "inicio",
+            "fim",
+            "ativo"
+        ]
+
+        widgets = {
+            "data": forms.DateInput(
+                attrs={"type": "date"},
+                format="%Y-%m-%d"
+            ),
+
+            "inicio": forms.TimeInput(
+                attrs={"type": "time"},
+                format="%H:%M"
+            ),
+
+            "fim": forms.TimeInput(
+                attrs={"type": "time"},
+                format="%H:%M"
+            ),
         }

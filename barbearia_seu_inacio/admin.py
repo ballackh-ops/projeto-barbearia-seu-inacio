@@ -1,5 +1,13 @@
 from django.contrib import admin
-from .models import Postagem, Servico, Produto, Aviso, Mensagem, Agendamento
+from .models import (
+    Postagem,
+    Servico,
+    Produto,
+    Aviso,
+    Mensagem,
+    Agendamento,
+    HorarioDisponivel,
+)
 
 @admin.register(Postagem)
 class PostagemAdmin(admin.ModelAdmin):
@@ -32,3 +40,24 @@ class AgendamentoAdmin(admin.ModelAdmin):
     list_display = ("id", "cliente", "servico", "barbeiro", "data", "horario", "status")
     list_filter = ("status", "data", "barbeiro")
     search_fields = ("cliente__username", "servico", "barbeiro")
+
+@admin.register(HorarioDisponivel)
+class HorarioDisponivelAdmin(admin.ModelAdmin):
+
+    list_display = (
+        "id",
+        "data",
+        "inicio",
+        "fim",
+        "ativo"
+    )
+
+    list_filter = (
+        "data",
+        "ativo"
+    )
+
+    ordering = (
+        "data",
+        "inicio"
+    )

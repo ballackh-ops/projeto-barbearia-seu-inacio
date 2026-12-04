@@ -3,8 +3,12 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.core.paginator import Paginator
 from django.utils import timezone
-from .models import Postagem, Servico, Produto, Aviso, Mensagem, Agendamento
-from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm, MensagemForm, AgendamentoForm
+from .models import Postagem, Servico, Produto, Aviso, Mensagem, Agendamento, HorarioDisponivel
+from .forms import PostagemForm, ServicoForm, ProdutoForm, AvisoForm, MensagemForm, AgendamentoForm, SelecionarServicosForm, HorarioDisponivelForm
+from datetime import datetime, timedelta
+from django.db import transaction
+from django.db.models import Q
+from django.utils import timezone
 
 
 
@@ -216,8 +220,17 @@ def remover_postagem(request, id_postagem):
     })
 
 
+@login_required
 def agenda(request):
-    return render(request, "barbearia_seu_inacio/agenda.html")
+    # Quem tem permissão de gerenciar vê toda a agenda; clientes veem apenas os próprios horários
+    if request.user.has_perm("barbearia_seu_inacio.change_agendamento") or request.user.is_staff:
+        agendamentos = Agendamento.objects.all()
+    else:
+        agendamentos = Agendamento.objects.filter(cliente=request.user)
+
+    return render(request, "barbearia_seu_inacio/agenda.html", context={
+        "agendamentos": agendamentos,
+    })
 
 
 def sobre(request):
@@ -364,18 +377,6 @@ def remover_aviso(request, id_aviso):
 
     return render(request, "barbearia_seu_inacio/confirmar_remocao_aviso.html", context={
         "aviso": aviso,
-    })
-
-@login_required
-def agenda(request):
-    # Quem tem permissão de gerenciar vê toda a agenda; clientes veem apenas os próprios horários
-    if request.user.has_perm("barbearia_seu_inacio.change_agendamento") or request.user.is_staff:
-        agendamentos = Agendamento.objects.all()
-    else:
-        agendamentos = Agendamento.objects.filter(cliente=request.user)
-
-    return render(request, "barbearia_seu_inacio/agenda.html", context={
-        "agendamentos": agendamentos,
     })
 
 

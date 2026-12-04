@@ -2,7 +2,7 @@ from django.db import models
 from tinymce.models import HTMLField
 from django.db import models
 from django.conf import settings
-from django.contrib.auth.models import User 
+from django.core.exceptions import ValidationError
 
 class Postagem(models.Model):
     imagem = models.ImageField(upload_to="galeria/")
@@ -76,3 +76,68 @@ class Agendamento(models.Model):
 
     def __str__(self):
         return f"{self.servico} - {self.cliente.username} ({self.data} às {self.horario})"
+
+class HorarioDisponivel(models.Model):
+    data = models.DateField(verbose_name="Data")
+
+    inicio = models.TimeField(
+        verbose_name="Horário inicial"
+    )
+
+    fim = models.TimeField(
+        verbose_name="Horário final"
+    )
+
+    ativo = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ["data", "inicio"]
+        verbose_name = "Horário disponível"
+        verbose_name_plural = "Horários disponíveis"
+
+    def __str__(self):
+        return f"{self.data} - {self.inicio} até {self.fim}"
+
+    def clean(self):
+        if self.inicio >= self.fim:
+            raise ValidationError(
+                "O horário final deve ser posterior ao inicial."
+            )
+
+        conflitos = HorarioDisponivel.objects.filter(
+            data=self.data,
+            ativo=True,
+            inicio__lt=self.fim,
+            fim__gt=self.inicio
+        ).exclude(pk=self.pk)
+
+        if self.ativo and conflitos.exists():
+            raise ValidationError(
+                "Já existe um período de disponibilidade nesse intervalo."
+            )
+
+# Serviços escolhidos pelo cliente
+Servicos = models.ManyToManyField(
+    Servico,
+    blank=True,
+    related_name="agendamentos",
+    verbose_name="Serviços"
+)
+
+# Quantidade de pessoas
+quantidade_clientes = models.PositiveIntegerField(
+    default=1,
+    verbose_name="Quantidade de clientes"
+)
+
+# Duração total calculada
+duracao_total_minutos = models.PositiveIntegerField(
+    default=0,
+    verbose_name="Duração total em minutos"
+)
+
+# Horário previsto para o término
+horario_fim = models.TimeField(
+    null=True,
+    blank=True,
+)

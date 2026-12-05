@@ -1,0 +1,76 @@
+
+{% extends "base.html" %}
+
+{% block title %}Selecionar Serviços - {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="text-center mb-4">
+        <h2>Agende seu atendimento</h2>
+        <p class="text-muted">
+            Escolha os serviços desejados e a quantidade de clientes.
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 700px; background-color: rgb(224, 198, 168);">
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                <h5 class="mb-3">Serviços disponíveis</h5>
+
+                {% for servico in form.servicos %}
+                    <div class="form-check mb-3">
+                        {{ servico.tag }}
+                        <label class="form-check-label">
+                            {{ servico.choice_label }}
+                        </label>
+                    </div>
+                {% endfor %}
+
+                {% if form.servicos.errors %}
+                    <div class="text-danger mb-3">
+                        {{ form.servicos.errors }}
+                    </div>
+                {% endif %}
+
+                <hr>
+
+                <div class="mb-4">
+                    <label class="form-label fw-bold">
+                        Quantidade de clientes
+                    </label>
+
+                    {{ form.quantidade_clientes }}
+
+                    {% if form.quantidade_clientes.errors %}
+                        <div class="text-danger">
+                            {{ form.quantidade_clientes.errors }}
+                        </div>
+                    {% endif %}
+                </div>
+
+                <div class="d-flex justify-content-between">
+                    <a href="{% url 'agenda' %}"
+                       class="btn btn-secondary">
+                        Voltar
+                    </a>
+
+                    <button type="submit" class="btn btn-success">
+                        Continuar
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

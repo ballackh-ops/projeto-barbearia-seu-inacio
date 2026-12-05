@@ -1,0 +1,119 @@
+
+{% extends "base.html" %}
+
+{% block title %}Meus Agendamentos - {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2>Meus Agendamentos</h2>
+            <p class="text-muted">
+                Acompanhe seus horários e atendimentos.
+            </p>
+        </div>
+
+        <a href="{% url 'selecionar_servicos' %}"
+           class="btn btn-success">
+            + Novo Agendamento
+        </a>
+    </div>
+
+    {% if agendamentos %}
+
+        <div class="table-responsive shadow-sm rounded">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Data</th>
+                        <th>Horário</th>
+                        <th>Serviço</th>
+                        <th>Barbeiro</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in agendamentos %}
+
+                        <tr>
+                            <td>
+                                {{ item.data|date:"d/m/Y" }}
+                            </td>
+
+                            <td>
+                                <strong>
+                                    {{ item.horario|time:"H:i" }}
+                                </strong>
+                            </td>
+
+                            <td>
+                                {{ item.servico }}
+                            </td>
+
+                            <td>
+                                {{ item.barbeiro|default:"Qualquer disponível" }}
+                            </td>
+
+                            <td>
+                                {% if item.status == "Confirmado" %}
+                                    <span class="badge bg-success">
+                                        Confirmado
+                                    </span>
+
+                                {% elif item.status == "Concluído" %}
+                                    <span class="badge bg-primary">
+                                        Concluído
+                                    </span>
+
+                                {% elif item.status == "Cancelado" %}
+                                    <span class="badge bg-danger">
+                                        Cancelado
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pendente
+                                    </span>
+                                {% endif %}
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm text-center p-5"
+             style="background-color: rgb(224, 198, 168);">
+
+            <h4>Nenhum agendamento encontrado</h4>
+
+            <p class="text-muted">
+                Você ainda não possui atendimentos agendados.
+            </p>
+
+            <div>
+                <a href="{% url 'selecionar_servicos' %}"
+                   class="btn btn-success">
+                    Agendar agora
+                </a>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

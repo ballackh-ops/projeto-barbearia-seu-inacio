@@ -449,3 +449,278 @@ def remover_agendamento(request, id_agendamento):
     return render(request, "barbearia_seu_inacio/confirmar_remocao_agendamento.html", context={
         "agendamento": agendamento,
     })
+
+
+@login_required
+def selecionar_servicos(request):
+
+    if request.method == "POST":
+        form = SelecionarServicosForm(request.POST)
+
+        if form.is_valid():
+            servicos = form.cleaned_data["servicos"]
+            quantidade = form.cleaned_data["quantidade_clientes"]
+
+            # Calcula a duração total
+            duracao = sum(
+                servico.duracao_minutos
+                for servico in servicos
+            ) * quantidade
+
+            # Guarda as informações na sessão
+            request.session["servicos_ids"] = list(
+                servicos.values_list("id", flat=True)
+            )
+
+            request.session["quantidade_clientes"] = quantidade
+
+            # Avança para a seleção de horários
+            return redirect("selecionar_horario")
+
+    else:
+        form = SelecionarServicosForm()
+
+    return render(
+        request,
+        "barbearia_seu_inacio/selecionar_servicos.html",
+        {"form": form}
+    )
+
+
+@login_required
+def selecionar_horario(request):
+
+    # Recupera os dados da etapa anterior
+    servicos_ids = request.session.get("servicos_ids")
+    quantidade = request.session.get("quantidade_clientes")
+
+    if not servicos_ids or not quantidade:
+        messages.warning(
+            request,
+            "Selecione os serviços antes de escolher um horário."
+        )
+        return redirect("selecionar_servicos")
+
+    servicos = Servico.objects.filter(id__in=servicos_ids)
+
+    duracao_total = sum(
+        servico.duracao_minutos
+        for servico in servicos
+    ) * quantidade
+
+    horarios = HorarioDisponivel.objects.filter(
+        ativo=True,
+        data__gte=timezone.localdate()
+    ).order_by("data", "inicio")
+
+    return render(
+        request,
+        "barbearia_seu_inacio/selecionar_horario.html",
+        {
+            "servicos": servicos,
+            "quantidade_clientes": quantidade,
+            "duracao_total": duracao_total,
+            "horarios": horarios,
+        }
+    )
+
+
+@login_required
+def confirmar_agendamento(request):
+    servicos_ids = request.session.get("servicos_ids")
+    quantidade = request.session.get("quantidade_clientes")
+
+    if not servicos_ids or not quantidade:
+        messages.warning(
+            request,
+            "Selecione os serviços antes de confirmar o agendamento."
+        )
+        return redirect("selecionar_servicos")
+
+    servicos = Servico.objects.filter(id__in=servicos_ids)
+
+    if request.method == "POST":
+        horario_id = request.POST.get("horario")
+
+        if not horario_id:
+            messages.error(request, "Selecione um horário.")
+            return redirect("selecionar_horario")
+
+        horario_disponivel = get_object_or_404(
+            HorarioDisponivel,
+            id=horario_id,
+            ativo=True
+        )
+
+        duracao_total = sum(
+            servico.duracao_minutos for servico in servicos
+        ) * quantidade
+
+        agendamento = Agendamento.objects.create(
+            cliente=request.user,
+            servico=", ".join(servico.nome for servico in servicos),
+            data=horario_disponivel.data,
+            horario=horario_disponivel.inicio,
+            status="Pendente"
+        )
+
+        request.session.pop("servicos_ids", None)
+        request.session.pop("quantidade_clientes", None)
+
+        messages.success(request, "Agendamento realizado com sucesso!")
+        return redirect("meus_agendamentos")
+
+    return render(
+        request,
+        "barbearia_seu_inacio/confirmar_agendamento.html",
+        {
+            "servicos": servicos,
+            "quantidade_clientes": quantidade,
+        }
+    )
+
+
+@login_required
+def meus_agendamentos(request):
+    agendamentos = Agendamento.objects.filter(
+        cliente=request.user
+    ).order_by("-data", "-horario")
+
+    return render(
+        request,
+        "barbearia_seu_inacio/meus_agendamentos.html",
+        {
+            "agendamentos": agendamentos
+        }
+    )
+
+
+@login_required
+def gerenciar_horarios(request):
+    if not request.user.is_staff:
+        messages.error(request, "Você não tem permissão para acessar esta página.")
+        return redirect("agenda")
+
+    horarios = HorarioDisponivel.objects.all().order_by(
+        "data", "inicio"
+    )
+
+    return render(
+        request,
+        "barbearia_seu_inacio/gerenciar_horarios.html",
+        {
+            "horarios": horarios
+        }
+    )
+
+
+@login_required
+def novo_horario(request):
+    if not request.user.is_staff:
+        messages.error(request, "Você não tem permissão para cadastrar horários.")
+        return redirect("agenda")
+
+    if request.method == "POST":
+        form = HorarioDisponivelForm(request.POST)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Horário cadastrado com sucesso!")
+            return redirect("gerenciar_horarios")
+    else:
+        form = HorarioDisponivelForm()
+
+    return render(
+        request,
+        "barbearia_seu_inacio/novo_horario.html",
+        {"form": form}
+    )
+
+
+
+@login_required
+def editar_horario(request, id_horario):
+    if not request.user.is_staff:
+        messages.error(request, "Você não tem permissão para editar horários.")
+        return redirect("agenda")
+
+    horario = get_object_or_404(HorarioDisponivel, id=id_horario)
+
+    if request.method == "POST":
+        form = HorarioDisponivelForm(request.POST, instance=horario)
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Horário atualizado com sucesso!")
+            return redirect("gerenciar_horarios")
+    else:
+        form = HorarioDisponivelForm(instance=horario)
+
+    return render(
+        request,
+        "barbearia_seu_inacio/novo_horario.html",
+        {
+            "form": form,
+            "is_editar": True,
+        }
+    )
+
+    if not request.user.is_staff:
+        messages.error(request, "Você não tem permissão para editar horários.")
+        return redirect("agenda")
+
+    horario = get_object_or_404(
+        HorarioDisponivel,
+        id=id_horario
+    )
+
+    if request.method == "POST":
+        form = HorarioDisponivelForm(
+            request.POST,
+            instance=horario
+        )
+
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Horário atualizado com sucesso!")
+            return redirect("gerenciar_horarios")
+    else:
+        form = HorarioDisponivelForm(instance=horario)
+
+    return render(
+        request,
+        "barbearia_seu_inacio/editar_horario.html",
+        {
+            "form": form,
+            "horario": horario
+        }
+    )
+
+
+@login_required
+def remover_horario(request, id_horario):
+    if not request.user.is_staff:
+        messages.error(
+            request,
+            "Você não tem permissão para remover horários."
+        )
+        return redirect("agenda")
+
+    horario = get_object_or_404(
+        HorarioDisponivel,
+        id=id_horario
+    )
+
+    if request.method == "POST":
+        horario.delete()
+        messages.success(
+            request,
+            "Horário removido com sucesso!"
+        )
+        return redirect("gerenciar_horarios")
+
+    return render(
+        request,
+        "barbearia_seu_inacio/remover_horario.html",
+        {"horario": horario}
+    )

@@ -1,0 +1,68 @@
+
+{% extends "base.html" %}
+
+{% block title %}
+    {% if is_editar %}Editar Horário{% else %}Novo Horário{% endif %}
+    - {{ block.super }}
+{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="text-center mb-4">
+        <h2>
+            {% if is_editar %}
+                Editar horário disponível
+            {% else %}
+                Cadastrar horário disponível
+            {% endif %}
+        </h2>
+
+        <p class="text-muted">
+            {% if is_editar %}
+                Altere as informações do horário cadastrado.
+            {% else %}
+                Informe o dia e o período de disponibilidade da barbearia.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="card shadow-sm border-0 mx-auto"
+         style="max-width: 650px; background-color: rgb(224, 198, 168);">
+
+        <div class="card-body p-4">
+
+            <form method="POST">
+                {% csrf_token %}
+
+                {{ form.as_p }}
+
+                <div class="d-flex justify-content-between mt-4">
+
+                    <a href="{% url 'gerenciar_horarios' %}"
+                       class="btn btn-secondary">
+                        Voltar
+                    </a>
+
+                    <button type="submit"
+                            class="btn btn-success">
+
+                        {% if is_editar %}
+                            Salvar alterações
+                        {% else %}
+                            Cadastrar horário
+                        {% endif %}
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</section>
+
+{% endblock %}

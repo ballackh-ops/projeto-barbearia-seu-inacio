@@ -1,0 +1,116 @@
+
+{% extends "base.html" %}
+
+{% block title %}Gerenciar Horários - {{ block.super }}{% endblock %}
+
+{% block content %}
+
+<section class="container py-5">
+
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+
+        <div>
+            <h2>Gerenciar Horários</h2>
+            <p class="text-muted">
+                Cadastre e organize os horários disponíveis da barbearia.
+            </p>
+        </div>
+
+        <a href="{% url 'novo_horario' %}" class="btn btn-success">
+            + Novo Horário
+        </a>
+
+    </div>
+
+    {% if horarios %}
+
+        <div class="table-responsive shadow-sm rounded">
+
+            <table class="table table-hover align-middle mb-0 bg-white">
+
+                <thead class="table-dark">
+                    <tr>
+                        <th>Data</th>
+                        <th>Início</th>
+                        <th>Término</th>
+                        <th>Situação</th>
+                        <th class="text-end">Ações</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for horario in horarios %}
+
+                        <tr>
+                            <td>{{ horario.data|date:"d/m/Y" }}</td>
+
+                            <td>
+                                <strong>{{ horario.inicio|time:"H:i" }}</strong>
+                            </td>
+
+                            <td>
+                                {{ horario.fim|time:"H:i" }}
+                            </td>
+
+                            <td>
+                                {% if horario.ativo %}
+                                    <span class="badge bg-success">Ativo</span>
+                                {% else %}
+                                    <span class="badge bg-secondary">Inativo</span>
+                                {% endif %}
+                            </td>
+
+                            <td class="text-end">
+
+                                <a href="{% url 'editar_horario' horario.id %}"
+                                   class="btn btn-sm btn-warning">
+                                    Editar
+                                </a>
+
+                                <a href="{% url 'remover_horario' horario.id %}"
+                                   class="btn btn-sm btn-danger">
+                                    Remover
+                                </a>
+
+                            </td>
+                        </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    {% else %}
+
+        <div class="card border-0 shadow-sm text-center p-5"
+             style="background-color: rgb(224, 198, 168);">
+
+            <h4>Nenhum horário cadastrado</h4>
+
+            <p class="text-muted">
+                Cadastre horários para que os clientes possam agendar atendimentos.
+            </p>
+
+            <div>
+                <a href="{% url 'novo_horario' %}" class="btn btn-success">
+                    Cadastrar primeiro horário
+                </a>
+            </div>
+
+        </div>
+
+    {% endif %}
+
+    <div class="mt-4">
+        <a href="{% url 'agenda' %}" class="btn btn-secondary">
+            Voltar para agenda
+        </a>
+    </div>
+
+</section>
+
+{% endblock %}

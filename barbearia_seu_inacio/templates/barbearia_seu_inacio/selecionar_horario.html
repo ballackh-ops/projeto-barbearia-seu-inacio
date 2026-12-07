@@ -64,7 +64,7 @@
                                 type="radio"
                                 name="horario"
                                 id="horario_{{ horario.id }}"
-                                value="{{ horario.id }}"
+                                value="{{ horario.id }}|{{ horario.inicio|time:'H:i' }}"
                                 required
                             >
 
@@ -77,8 +77,9 @@
 
                                 <br>
 
-                                Das {{ horario.inicio|time:"H:i" }}
-                                às {{ horario.fim|time:"H:i" }}
+                                Início: {{ horario.inicio|time:"H:i" }}
+                                <br>
+                                Término previsto: {{ horario.fim|time:"H:i" }}
 
                             </label>
 

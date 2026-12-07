@@ -220,25 +220,77 @@ def remover_postagem(request, id_postagem):
     })
 
 
-@login_required
 def agenda(request):
-    # Quem tem permissão de gerenciar vê toda a agenda; clientes veem apenas os próprios horários
-    if request.user.has_perm("barbearia_seu_inacio.change_agendamento") or request.user.is_staff:
-        agendamentos = Agendamento.objects.all()
-    else:
-        agendamentos = Agendamento.objects.filter(cliente=request.user)
+    hoje = timezone.localdate()
 
-    return render(request, "barbearia_seu_inacio/agenda.html", context={
-        "agendamentos": agendamentos,
-    })
+    # Identifica a semana solicitada
+    semana_param = request.GET.get("semana")
+
+    try:
+        semana_inicio = datetime.strptime(
+            semana_param, "%Y-%m-%d"
+        ).date()
+    except (ValueError, TypeError):
+        semana_inicio = hoje
+
+    # Ajusta a data para a segunda-feira da semana
+    semana_inicio -= timedelta(days=semana_inicio.weekday())
+
+    semana_fim = semana_inicio + timedelta(days=6)
+
+    # Monta os sete dias da semana
+    dias = []
+
+    for i in range(7):
+        data_dia = semana_inicio + timedelta(days=i)
+
+        horarios = HorarioDisponivel.objects.filter(
+            data=data_dia,
+            ativo=True
+        ).order_by("inicio")
+
+        dias.append({
+            "data": data_dia,
+            "horarios": horarios,
+        })
+
+    semana_anterior = semana_inicio - timedelta(days=7)
+    semana_proxima = semana_inicio + timedelta(days=7)
+
+    return render(
+        request,
+        "barbearia_seu_inacio/agenda.html",
+        {
+            "dias": dias,
+            "semana_inicio": semana_inicio,
+            "semana_fim": semana_fim,
+            "semana_anterior": semana_anterior,
+            "semana_proxima": semana_proxima,
+            "hoje": hoje,
+        }
+    )
 
 
 def sobre(request):
     return render(request, "barbearia_seu_inacio/sobre.html")
 
 
+@login_required
 def atendimentos(request):
-    return render(request, "barbearia_seu_inacio/atendimentos.html")
+    # Histórico dos atendimentos do usuário conectado
+    agendamentos = Agendamento.objects.filter(
+        cliente=request.user
+    ).prefetch_related("Servicos").order_by(
+        "-data", "-horario"
+    )
+
+    return render(
+        request,
+        "barbearia_seu_inacio/atendimentos.html",
+        {
+            "agendamentos": agendamentos,
+        }
+    )
 
 
 def loja(request):
@@ -490,7 +542,6 @@ def selecionar_servicos(request):
 @login_required
 def selecionar_horario(request):
 
-    # Recupera os dados da etapa anterior
     servicos_ids = request.session.get("servicos_ids")
     quantidade = request.session.get("quantidade_clientes")
 
@@ -504,14 +555,90 @@ def selecionar_horario(request):
     servicos = Servico.objects.filter(id__in=servicos_ids)
 
     duracao_total = sum(
-        servico.duracao_minutos
-        for servico in servicos
+        servico.duracao_minutos for servico in servicos
     ) * quantidade
+
+    hoje = timezone.localdate()
 
     horarios = HorarioDisponivel.objects.filter(
         ativo=True,
-        data__gte=timezone.localdate()
+        data__gte=hoje
     ).order_by("data", "inicio")
+
+    horarios_disponiveis = []
+
+    for disponibilidade in horarios:
+
+        inicio = datetime.combine(
+            disponibilidade.data,
+            disponibilidade.inicio
+        )
+
+        fim = datetime.combine(
+            disponibilidade.data,
+            disponibilidade.fim
+        )
+
+        # Busca atendimentos que podem ocupar esse período
+        agendamentos = Agendamento.objects.filter(
+            data=disponibilidade.data
+        ).exclude(status="Cancelado").order_by("horario")
+
+        intervalos_ocupados = []
+
+        for agendamento in agendamentos:
+            if agendamento.horario_fim:
+                inicio_ocupado = datetime.combine(
+                    agendamento.data,
+                    agendamento.horario
+                )
+                fim_ocupado = datetime.combine(
+                    agendamento.data,
+                    agendamento.horario_fim
+                )
+
+                intervalos_ocupados.append(
+                    (inicio_ocupado, fim_ocupado)
+                )
+
+        # Procura espaços livres que comportem a duração total
+        cursor = inicio
+
+        for inicio_ocupado, fim_ocupado in intervalos_ocupados:
+
+            if inicio_ocupado > cursor:
+                duracao_livre = (
+                    inicio_ocupado - cursor
+                ).total_seconds() / 60
+
+                if duracao_livre >= duracao_total:
+                    horarios_disponiveis.append({
+                        "id": disponibilidade.id,
+                        "data": disponibilidade.data,
+                        "inicio": cursor.time(),
+                        "fim": (cursor + timedelta(
+                            minutes=duracao_total
+                        )).time(),
+                    })
+
+            if fim_ocupado > cursor:
+                cursor = fim_ocupado
+
+        # Verifica o espaço depois do último atendimento
+        if cursor < fim:
+            duracao_livre = (
+                fim - cursor
+            ).total_seconds() / 60
+
+            if duracao_livre >= duracao_total:
+                horarios_disponiveis.append({
+                    "id": disponibilidade.id,
+                    "data": disponibilidade.data,
+                    "inicio": cursor.time(),
+                    "fim": (cursor + timedelta(
+                        minutes=duracao_total
+                    )).time(),
+                })
 
     return render(
         request,
@@ -520,7 +647,7 @@ def selecionar_horario(request):
             "servicos": servicos,
             "quantidade_clientes": quantidade,
             "duracao_total": duracao_total,
-            "horarios": horarios,
+            "horarios": horarios_disponiveis,
         }
     )
 
@@ -537,38 +664,142 @@ def confirmar_agendamento(request):
         )
         return redirect("selecionar_servicos")
 
-    servicos = Servico.objects.filter(id__in=servicos_ids)
+    servicos = list(Servico.objects.filter(id__in=servicos_ids))
+
+    if not servicos:
+        messages.error(request, "Os serviços selecionados não estão mais disponíveis.")
+        return redirect("selecionar_servicos")
+
+    duracao_total = sum(
+        servico.duracao_minutos for servico in servicos
+    ) * quantidade
 
     if request.method == "POST":
-        horario_id = request.POST.get("horario")
+        escolha = request.POST.get("horario", "")
 
-        if not horario_id:
-            messages.error(request, "Selecione um horário.")
+        try:
+            horario_id, inicio_texto = escolha.split("|")
+            horario_inicio = datetime.strptime(
+                inicio_texto, "%H:%M"
+            ).time()
+        except (ValueError, TypeError):
+            messages.error(request, "Selecione um horário válido.")
             return redirect("selecionar_horario")
 
-        horario_disponivel = get_object_or_404(
-            HorarioDisponivel,
-            id=horario_id,
-            ativo=True
-        )
+        with transaction.atomic():
+            try:
+                disponibilidade = HorarioDisponivel.objects.select_for_update().get(
+                    id=horario_id,
+                    ativo=True
+                )
+            except HorarioDisponivel.DoesNotExist:
+                messages.error(
+                    request,
+                    "Esse período não está mais disponível."
+                )
+                return redirect("selecionar_horario")
 
-        duracao_total = sum(
-            servico.duracao_minutos for servico in servicos
-        ) * quantidade
+            # Calcula início e término do atendimento
+            inicio = datetime.combine(
+                disponibilidade.data,
+                horario_inicio
+            )
 
-        agendamento = Agendamento.objects.create(
-            cliente=request.user,
-            servico=", ".join(servico.nome for servico in servicos),
-            data=horario_disponivel.data,
-            horario=horario_disponivel.inicio,
-            status="Pendente"
-        )
+            fim = inicio + timedelta(minutes=duracao_total)
 
+            limite_inicio = datetime.combine(
+                disponibilidade.data,
+                disponibilidade.inicio
+            )
+
+            limite_fim = datetime.combine(
+                disponibilidade.data,
+                disponibilidade.fim
+            )
+
+            # Verifica se o atendimento cabe no período cadastrado
+            if (
+                disponibilidade.data < timezone.localdate()
+                or inicio < limite_inicio
+                or fim > limite_fim
+            ):
+                messages.error(
+                    request,
+                    "O atendimento não cabe mais nesse período disponível."
+                )
+                return redirect("selecionar_horario")
+
+            # Verifica conflitos com outros atendimentos
+            agendamentos = Agendamento.objects.filter(
+                data=disponibilidade.data
+            ).exclude(
+                status="Cancelado"
+            ).select_for_update().prefetch_related("Servicos")
+
+            conflito = False
+
+            for agendamento_existente in agendamentos:
+                inicio_existente = datetime.combine(
+                    agendamento_existente.data,
+                    agendamento_existente.horario
+                )
+
+                if agendamento_existente.horario_fim:
+                    fim_existente = datetime.combine(
+                        agendamento_existente.data,
+                        agendamento_existente.horario_fim
+                    )
+                else:
+                    # Compatibilidade com agendamentos antigos
+                    duracao_existente = (
+                        agendamento_existente.duracao_total_minutos
+                    )
+
+                    if not duracao_existente:
+                        duracao_existente = sum(
+                            servico.duracao_minutos
+                            for servico in agendamento_existente.Servicos.all()
+                        ) * agendamento_existente.quantidade_clientes
+
+                    fim_existente = inicio_existente + timedelta(
+                        minutes=max(duracao_existente, 1)
+                    )
+
+                if inicio < fim_existente and fim > inicio_existente:
+                    conflito = True
+                    break
+
+            if conflito:
+                messages.error(
+                    request,
+                    "Esse horário acabou de ser ocupado. Escolha outro."
+                )
+                return redirect("selecionar_horario")
+
+            # Cria o agendamento
+            agendamento = Agendamento.objects.create(
+                cliente=request.user,
+                servico=", ".join(s.nome for s in servicos),
+                quantidade_clientes=quantidade,
+                duracao_total_minutos=duracao_total,
+                data=disponibilidade.data,
+                horario=horario_inicio,
+                horario_fim=fim.time(),
+                status="Pendente"
+            )
+
+            # Salva os serviços selecionados
+            agendamento.Servicos.set(servicos)
+
+        # Limpa os dados temporários da sessão
         request.session.pop("servicos_ids", None)
         request.session.pop("quantidade_clientes", None)
 
-        messages.success(request, "Agendamento realizado com sucesso!")
-        return redirect("meus_agendamentos")
+        messages.success(
+            request,
+            "Agendamento realizado com sucesso!"
+        )
+        return redirect("atendimentos")
 
     return render(
         request,
@@ -576,6 +807,7 @@ def confirmar_agendamento(request):
         {
             "servicos": servicos,
             "quantidade_clientes": quantidade,
+            "duracao_total": duracao_total,
         }
     )
 

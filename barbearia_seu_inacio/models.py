@@ -55,7 +55,149 @@ class Mensagem(models.Model):
         return self.titulo
 
 
+
 class Agendamento(models.Model):
+    STATUS_CHOICES = [
+        ("Pendente", "Pendente"),
+        ("Confirmado", "Confirmado"),
+        ("Concluído", "Concluído"),
+        ("Cancelado", "Cancelado"),
+    ]
+
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="agendamentos",
+        verbose_name="Cliente"
+    )
+
+    servico = models.CharField(
+        max_length=100,
+        verbose_name="Serviço"
+    )
+
+    # Serviços escolhidos pelo cliente
+    Servicos = models.ManyToManyField(
+        Servico,
+        blank=True,
+        related_name="agendamentos",
+        verbose_name="Serviços"
+    )
+
+    # Quantidade de clientes
+    quantidade_clientes = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Quantidade de clientes"
+    )
+
+    # Duração total calculada
+    duracao_total_minutos = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Duração total em minutos"
+    )
+
+    barbeiro = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="Barbeiro"
+    )
+
+    data = models.DateField(verbose_name="Data")
+    horario = models.TimeField(verbose_name="Horário")
+
+    # Horário previsto para o término
+    horario_fim = models.TimeField(
+        null=True,
+        blank=True,
+        verbose_name="Horário de término"
+    )
+
+    observacoes = models.TextField(
+        blank=True,
+        null=True,
+        verbose_name="Observações"
+    )
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="Pendente",
+        verbose_name="Status"
+    )
+
+    class Meta:
+        ordering = ["data", "horario"]
+
+    def __str__(self):
+        return f"{self.servico} - {self.cliente.username} ({self.data} às {self.horario})"
+    STATUS_CHOICES = [
+        ("Pendente", "Pendente"),
+        ("Confirmado", "Confirmado"),
+        ("Concluído", "Concluído"),
+        ("Cancelado", "Cancelado"),
+    ]
+
+    cliente = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.CASCADE,
+        related_name="agendamentos",
+        verbose_name="Cliente"
+    )
+
+    servico = models.CharField(max_length=100, verbose_name="Serviço")
+
+    # Serviços escolhidos pelo cliente
+    Servicos = models.ManyToManyField(
+        Servico,
+        blank=True,
+        related_name="agendamentos",
+        verbose_name="Serviços"
+    )
+
+    # Quantidade de pessoas
+    quantidade_clientes = models.PositiveIntegerField(
+        default=1,
+        verbose_name="Quantidade de clientes"
+    )
+
+    # Duração total calculada
+    duracao_total_minutos = models.PositiveIntegerField(
+        default=0,
+        verbose_name="Duração total em minutos"
+    )
+
+    barbeiro = models.CharField(
+        max_length=100,
+        blank=True,
+        null=True,
+        verbose_name="Barbeiro"
+    )
+
+    data = models.DateField(verbose_name="Data")
+    horario = models.TimeField(verbose_name="Horário")
+
+    # Horário previsto para o término
+    horario_fim = models.TimeField(
+        null=True,
+        blank=True,
+    )
+
+    observacoes = models.TextField(blank=True, null=True)
+
+    status = models.CharField(
+        max_length=20,
+        choices=STATUS_CHOICES,
+        default="Pendente",
+        verbose_name="Status"
+    )
+
+    class Meta:
+        ordering = ["data", "horario"]
+
+    def __str__(self):
+        return f"{self.servico} - {self.cliente.username} ({self.data} às {self.horario})"
+
     STATUS_CHOICES = [
         ("Pendente", "Pendente"),
         ("Confirmado", "Confirmado"),
@@ -115,29 +257,3 @@ class HorarioDisponivel(models.Model):
             raise ValidationError(
                 "Já existe um período de disponibilidade nesse intervalo."
             )
-
-# Serviços escolhidos pelo cliente
-Servicos = models.ManyToManyField(
-    Servico,
-    blank=True,
-    related_name="agendamentos",
-    verbose_name="Serviços"
-)
-
-# Quantidade de pessoas
-quantidade_clientes = models.PositiveIntegerField(
-    default=1,
-    verbose_name="Quantidade de clientes"
-)
-
-# Duração total calculada
-duracao_total_minutos = models.PositiveIntegerField(
-    default=0,
-    verbose_name="Duração total em minutos"
-)
-
-# Horário previsto para o término
-horario_fim = models.TimeField(
-    null=True,
-    blank=True,
-)

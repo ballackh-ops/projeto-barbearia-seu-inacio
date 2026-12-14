@@ -7,6 +7,9 @@
 
   <div class="d-flex justify-content-between align-items-center mb-4">
     <h2>Mensagens dos Clientes</h2>
+    {% if perms.barbearia_seu_inacio.add_mensagem %}
+      <a href="{% url 'nova_mensagem' %}" class="btn btn-warning">Nova Mensagem</a>
+    {% endif %}
   </div>
 
   <div class="row">

@@ -115,11 +115,51 @@ def contato(request):
 def mural_mensagens(request):
     if not request.user.has_perm("barbearia_seu_inacio.view_mensagem"):
         messages.error(request, "Acesso negado: você não tem permissão para ver as mensagens.")
-        return redirect("index")
+        return redirect("mural_mensagens")
 
     mensagens = Mensagem.objects.select_related("autor").order_by("-data_envio")
     return render(request, "barbearia_seu_inacio/mural_mensagens.html", context={
         "mensagens": mensagens,
+    })
+
+@login_required
+def nova_mensagem(request):
+    if not request.user.has_perm("barbearia_seu_inacio.add_mensagem"):
+        messages.error(request, "Acesso negado: Você não tem permissão para criar mensagens.")
+        return redirect("mensagens")
+
+    if request.method == "POST":
+        form = MensagemForm(request.POST, request.FILES)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Mensagem cadastrado com sucesso!")
+            return redirect("mural_mensagens")
+    else:
+        form = MensagemForm()
+
+    return render(request, "barbearia_seu_inacio/form_mensagem.html", context={
+        "form": form,
+    })
+
+@login_required
+def editar_mensagem(request, id_mensagem):
+    if not request.user.has_perm("barbearia_seu_inacio.change_mensagem"):
+        messages.error(request, "Acesso negado: Você não tem permissão para editar mensagens.")
+        return redirect("mensagens")
+
+    mensagem = get_object_or_404(Mensagem, id=id_mensagem)
+    if request.method == "POST":
+        form = MensagemForm(request.POST, request.FILES, instance=mensagem)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Mensagem atualizada com sucesso!")
+            return redirect("mural_mensagens")
+    else:
+        form = MensagemForm(instance=mensagem)
+
+    return render(request, "barbearia_seu_inacio/form_mensagem.html", context={
+        "form": form,
+        "is_editar": True,
     })
 
 @login_required

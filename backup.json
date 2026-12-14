@@ -1,0 +1,248 @@
+[
+{
+    "model": "auth.group",
+    "pk": 1,
+    "fields": {
+        "name": "Cliente",
+        "permissions": [
+            24,
+            32,
+            36,
+            40
+        ]
+    }
+},
+{
+    "model": "auth.group",
+    "pk": 2,
+    "fields": {
+        "name": "administradores",
+        "permissions": [
+            21,
+            22,
+            23,
+            24,
+            25,
+            26,
+            27,
+            28,
+            29,
+            30,
+            31,
+            32,
+            33,
+            34,
+            35,
+            36,
+            37,
+            38,
+            39,
+            40
+        ]
+    }
+},
+{
+    "model": "sessions.session",
+    "pk": "3cmyu9eknnej61rvnvrnyfsjhjeg1eli",
+    "fields": {
+        "session_data": ".eJxVjDsOwjAQRO_iGln2brKsKek5g-UvDiBbipMKcXcSKQVUI817M29h3boUu_Y02ymKi9Di9Nt5F56p7iA-XL03GVpd5snLXZEH7fLWYnpdD_fvoLhetjXS4HNWijx6MjFQVhHovAU40AiMCRkMq5GcGgNg0jwwGgYKWecgPl_GPDbh:1xd8oV:KaerF1whA9nY1v_8BAF9rY08lDLO77g_SZ8w6Mu-0Eg",
+        "expire_date": "2026-12-28T16:22:11.973Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.postagem",
+    "pk": 1,
+    "fields": {
+        "imagem": "galeria/WhatsApp_Image_2026-05-12_at_07.50.30.jpeg",
+        "descricao": "<p>corte de cabelo</p>",
+        "data": "2026-12-14"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.postagem",
+    "pk": 2,
+    "fields": {
+        "imagem": "galeria/WhatsApp_Image_2026-05-12_at_07.50.29.jpeg",
+        "descricao": "<p>mateus</p>",
+        "data": "2026-12-14"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.postagem",
+    "pk": 3,
+    "fields": {
+        "imagem": "galeria/WhatsApp_Image_2026-05-12_at_07.50.29_1.jpeg",
+        "descricao": "<p>corte de barba</p>",
+        "data": "2026-12-14"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 1,
+    "fields": {
+        "nome": "cabelo",
+        "imagem": "servico/atendimento1.png",
+        "descricao": "<p>um corte de cabelo personaliz&aacute;vel e fiel ao seu estilo!</p>",
+        "preco": "25.00",
+        "duracao_minutos": 30
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 2,
+    "fields": {
+        "nome": "barba",
+        "imagem": "servico/atendimento2.png",
+        "descricao": "<p>depila&ccedil;&atilde;o, remo&ccedil;&atilde;o ou apara&ccedil;&atilde;o de barba ao seu estilo</p>",
+        "preco": "20.00",
+        "duracao_minutos": 15
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 3,
+    "fields": {
+        "nome": "hidratação",
+        "imagem": "servico/atendimento3.png",
+        "descricao": "<p>hidrate o seu cabelo ao olho de c&ocirc;co.</p>",
+        "preco": "20.00",
+        "duracao_minutos": 30
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 4,
+    "fields": {
+        "nome": "sobrancelha",
+        "imagem": "servico/atendimento4.webp",
+        "descricao": "<p>fa&ccedil;a sua sobrancelha aqui!</p>",
+        "preco": "10.00",
+        "duracao_minutos": 5
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 5,
+    "fields": {
+        "nome": "limpeza nasal",
+        "imagem": "servico/atendimento5.jpg",
+        "descricao": "<p>limpe suas narinas!</p>",
+        "preco": "15.00",
+        "duracao_minutos": 10
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 6,
+    "fields": {
+        "nome": "limpeza de pele",
+        "imagem": "servico/atendimento6.jfif",
+        "descricao": "<p>limpe sua pele de espinhas e cravos!</p>",
+        "preco": "20.00",
+        "duracao_minutos": 30
+    }
+},
+{
+    "model": "barbearia_seu_inacio.servico",
+    "pk": 7,
+    "fields": {
+        "nome": "prótese capilar",
+        "imagem": "servico/atendimento7.jfif",
+        "descricao": "<p>uma pr&oacute;tese personaliz&aacute;vel para melhorar seu visual</p>",
+        "preco": "100.00",
+        "duracao_minutos": 60
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 1,
+    "fields": {
+        "nome": "shampoo 4 em 1",
+        "descricao": "shampoo 4 em 1: shampoo, condicionador, hidratante capilar e sabonete líquido",
+        "preco": "40.00",
+        "estoque": 13,
+        "imagem": "produtos/produto2.jpeg",
+        "data_criacao": "2026-12-14T16:41:55.375Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 2,
+    "fields": {
+        "nome": "shampoo anti-caspa",
+        "descricao": "um shampoo que elimina 99% da caspa",
+        "preco": "30.00",
+        "estoque": 7,
+        "imagem": "produtos/produto3.jpeg",
+        "data_criacao": "2026-12-14T16:43:30.200Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 3,
+    "fields": {
+        "nome": "toque seco",
+        "descricao": "wix toque seco",
+        "preco": "35.00",
+        "estoque": 13,
+        "imagem": "produtos/produto1.jpeg",
+        "data_criacao": "2026-12-14T16:44:49.033Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 4,
+    "fields": {
+        "nome": "balm para barba",
+        "descricao": "palm para barba",
+        "preco": "25.00",
+        "estoque": 24,
+        "imagem": "produtos/produto4.jpeg",
+        "data_criacao": "2026-12-14T16:45:43.791Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 5,
+    "fields": {
+        "nome": "óleo para barba",
+        "descricao": "óleo para barba",
+        "preco": "29.00",
+        "estoque": 0,
+        "imagem": "produtos/produto5.jpeg",
+        "data_criacao": "2026-12-14T16:47:04.339Z"
+    }
+},
+{
+    "model": "barbearia_seu_inacio.produto",
+    "pk": 6,
+    "fields": {
+        "nome": "creme modelar",
+        "descricao": "creme modelar efeito teia",
+        "preco": "15.00",
+        "estoque": 4,
+        "imagem": "produtos/produto6.jpeg",
+        "data_criacao": "2026-12-14T16:50:09.275Z"
+    }
+},
+{
+    "model": "users.user",
+    "pk": 1,
+    "fields": {
+        "password": "pbkdf2_sha256$1000000$DSf1W9JrM09uGtyDJlRHkS$S1jrhabBDnMqsMm+2oh6k77prGHNDdzAVJMJ1/Ls18A=",
+        "last_login": "2026-12-14T16:22:11.961Z",
+        "is_superuser": false,
+        "username": "barbeiro",
+        "first_name": "Barbeiro",
+        "last_name": "",
+        "is_staff": false,
+        "is_active": true,
+        "date_joined": "2026-12-14T16:21:37.365Z",
+        "email": "barbeiro@seuinacio.com",
+        "groups": [
+            2
+        ],
+        "user_permissions": []
+    }
+}
+]

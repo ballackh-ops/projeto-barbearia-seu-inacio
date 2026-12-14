@@ -13,7 +13,15 @@ from django.utils import timezone
 
 
 def index(request):
-    return render(request, "barbearia_seu_inacio/index.html")
+    servicos = Servico.objects.order_by("?")[:3]
+
+    return render(
+        request,
+        "barbearia_seu_inacio/index.html",
+        {
+            "servicos": servicos,
+        }
+    )
 
 
 def servicos(request):
